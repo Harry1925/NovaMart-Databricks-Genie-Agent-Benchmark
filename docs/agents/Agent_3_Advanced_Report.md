@@ -44,32 +44,33 @@ The custom instructions were designed to reduce ambiguity and enforce consistent
 
 These instructions encode the benchmark's business semantics rather than merely describing the schema.
 
-## 4. Evaluation design
+## 4. Evaluation design and semantic mapping
 
-- Primary benchmark: 21 questions.
-- Semantic variants: six.
-- Difficulty groups: Easy, Medium, Hard.
-- Variant mapping recorded in the report draft:
-  - E06 → E02
-  - E07 → E05
-  - M06 → M01
-  - M07 → M04
-  - H06 → H01
-  - H07 → H02
+The tracked benchmark uses the E01–E07, M01–M07, and H01–H07 identifiers: **21 tracked prompts**, including six semantic variants mapped to their base questions. The six variants test robustness to rephrasing; they are not six new KPI definitions.
 
-**Mapping caution:** Other benchmark records identify H06 and H07 as repeat-customer variants mapped to H02, with H06's full prompt explicitly requesting repeat and one-time customer counts, percentages, and average repeat orders. Use H06 → H02 as the validated mapping. The earlier H06 → H01 mapping in the draft is inconsistent and should not be used.
+| Variant | Base question | Test |
+|---|---|---|
+| E06 | E02 | Unique-customer counting |
+| E07 | E05 | Seller counting |
+| M06 | M01 | Monthly order-volume interpretation |
+| M07 | M04 | Top category revenue ranking |
+| H06 | H02 | Repeat vs one-time customer segmentation and average repeat orders |
+| H07 | H02 | Repeat-customer KPI robustness under rephrasing |
+
+**Mapping correction:** An earlier draft mapped H06 to H01. That was inconsistent with the preserved H06 prompt, which explicitly asks for repeat and one-time customer counts, percentages, and average orders per repeat customer. The correct mapping is **H06 → H02**.
 
 ## 5. Expected KPI controls
 
 Agent 3 should be assessed against the same reference definitions as Agents 1 and 2:
 
-- Total orders: 99,441.
-- Unique customers: 96,096 using `customer_unique_id`.
-- Product revenue: $13,591,643.70 excluding freight.
-- AOV: $137.75 using 98,666 orders containing items.
-- Late delivery rate: 8.11% of 96,476 eligible delivered orders.
-- Repeat customers: 2,997 / 96,096 = 3.12%.
-- One-time customers: 93,099 / 96,096 = 96.88%.
+- Total orders: **99,441**.
+- Unique customers: **96,096** using `customer_unique_id`.
+- Product revenue: **$13,591,643.70**, excluding freight.
+- AOV: **$137.75**, using 98,666 orders containing items.
+- Late delivery rate: **8.11%** of 96,476 eligible delivered orders.
+- Repeat customers: **2,997 / 96,096 = 3.12%**.
+- One-time customers: **93,099 / 96,096 = 96.88%**.
+- Average orders per repeat customer: approximately **2.1**.
 
 ## 6. Usage and token-measurement caveat
 
@@ -85,7 +86,7 @@ Therefore:
 
 **Final question-level score: not verified in the available report record.**
 
-The report draft documented the configuration and 21-question / six-variant evaluation design, but the final validated tracker and per-question outputs were not present in the retrieved record. No accuracy percentage or pass/fail count is invented here.
+The recovered report material documents the configuration, instruction themes, benchmark design, and expected KPI controls, but does not include the final validated tracker or complete per-question outputs. No accuracy percentage or pass/fail count is invented here.
 
 ## 8. Required evidence to finalize
 
@@ -101,4 +102,4 @@ For each question, attach:
 
 ## 9. Interpretation
 
-Agent 3 is the most instruction-rich configuration. The benchmark hypothesis is that explicit KPI definitions and join/grain rules should reduce semantic ambiguity. That hypothesis must be supported by the final question-level results; configuration richness alone does not establish higher accuracy.
+Agent 3 is the most instruction-rich configuration. The benchmark hypothesis is that explicit KPI definitions and join/grain rules should reduce semantic ambiguity. Configuration richness alone does not establish higher accuracy; the final question-level results must support any claim that Agent 3 outperformed the other configurations.
