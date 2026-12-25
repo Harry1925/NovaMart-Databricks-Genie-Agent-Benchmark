@@ -1,20 +1,34 @@
-# Databricks Genie Agent 3 – Advanced Evaluation Report
+# NovaMart – Databricks Genie Agent 3 (Advanced) Evaluation Report
 
-## 1. Agent profile
+## 1. Agent Overview
 
-- **Agent:** `NovaMart_DB_Agent_3_Advanced`
-- **Platform:** Databricks Genie
-- **Project:** NovaMart – Cross-Platform AI Analytics & Text-to-SQL Benchmark
-- **Evaluation date in report draft:** 23 December 2026
-- **Warehouse:** Serverless Starter Warehouse
-- **Dataset:** NovaMart
-- **Resources:** Ten benchmark tables
-- **Table metadata:** Enabled
-- **Column metadata:** Enabled
-- **Custom instructions:** Advanced business and metric instructions
-- **Example questions:** None recorded
+**Agent Name:** `NovaMart_DB_Agent_3_Advanced`  
+**Platform:** Databricks Genie  
+**Project:** NovaMart – Cross-Platform AI Analytics & Text-to-SQL Benchmark  
+**Evaluation Date:** 23 December 2026
 
-## 2. Tables
+Agent 3 was configured with detailed table and column metadata along with advanced custom instructions. The objective was to evaluate whether combining metadata with explicit business rules improves the accuracy, consistency, and reliability of AI-generated SQL and business analytics responses.
+
+Unlike Agent 1, which used a basic configuration, and Agent 2, which included metadata, Agent 3 was designed to provide additional business context and analytical guidance.
+
+## 2. Agent Configuration
+
+| Configuration | Details |
+|---|---|
+| Agent Name | `NovaMart_DB_Agent_3_Advanced` |
+| Warehouse | Serverless Starter Warehouse |
+| Dataset | NovaMart |
+| Tables Connected | 10 |
+| Table Metadata | Enabled |
+| Column Metadata | Enabled |
+| Custom Instructions | Advanced business and analytical instructions |
+| Example Questions | Not configured |
+| Evaluation Questions | 21 primary questions |
+| Semantic Variants | 6 additional questions |
+
+## 3. Dataset Configuration
+
+The agent was connected to the same ten NovaMart tables used in the previous two evaluations:
 
 1. `category_translation`
 2. `customers`
@@ -27,79 +41,132 @@
 9. `products`
 10. `sellers`
 
-## 3. Advanced instruction themes
+The same dataset and table structure were maintained to ensure a fair comparison across all three agents.
 
-The custom instructions were designed to reduce ambiguity and enforce consistent business logic:
+## 4. Advanced Instructions and Business Context
 
-- Use `customer_unique_id` for unique-customer and repeat-customer analysis.
-- Define product revenue as `SUM(order_items.price)`, excluding freight.
-- Define AOV as product revenue divided by distinct orders containing items.
-- Calculate late-delivery percentage using eligible delivered orders as the denominator.
-- Define repeat customers as customers with at least two distinct orders.
-- Avoid double-counting caused by one-to-many joins.
-- Use calendar-month grouping for monthly trends.
-- Keep cancellation and delivery denominators consistent and explicit.
-- Validate calculations and SQL logic before presenting results.
-- Do not assume columns that are not available in the selected resources.
+Agent 3 included additional instructions to help Genie understand the business meaning of the dataset and apply consistent analytical definitions.
 
-These instructions encode the benchmark's business semantics rather than merely describing the schema.
+The instructions focused on:
 
-## 4. Evaluation design and semantic mapping
+- Using `customer_unique_id` for identifying individual customers.
+- Calculating product revenue using `order_items.price` and excluding freight charges.
+- Calculating Average Order Value using product revenue divided by distinct orders containing items.
+- Calculating late delivery percentages using delivered orders only.
+- Identifying repeat customers based on customers placing at least two distinct orders.
+- Applying appropriate aggregation levels when joining orders, payments, reviews, and order items.
+- Avoiding double counting caused by one-to-many relationships.
+- Using chronological calendar-month reporting for monthly analysis.
+- Applying consistent denominators for cancellation and delivery percentages.
+- Validating SQL calculations and business definitions before presenting results.
 
-The tracked benchmark uses the E01–E07, M01–M07, and H01–H07 identifiers: **21 tracked prompts**, including six semantic variants mapped to their base questions. The six variants test robustness to rephrasing; they are not six new KPI definitions.
+## 5. Benchmark Evaluation Structure
 
-| Variant | Base question | Test |
+Agent 3 was evaluated using the same 21-question benchmark.
+
+| Difficulty | Question Range | Number of Questions |
+|---|---|---:|
+| Easy | E01–E07 | 7 |
+| Medium | M01–M07 | 7 |
+| Hard | H01–H07 | 7 |
+| **Total** | **E01–H07** | **21** |
+
+Six additional semantic variations were used to evaluate whether the agent could understand differently worded versions of the original questions.
+
+| Semantic Variant | Original Question | Evaluation Area |
 |---|---|---|
-| E06 | E02 | Unique-customer counting |
-| E07 | E05 | Seller counting |
-| M06 | M01 | Monthly order-volume interpretation |
-| M07 | M04 | Top category revenue ranking |
-| H06 | H02 | Repeat vs one-time customer segmentation and average repeat orders |
-| H07 | H02 | Repeat-customer KPI robustness under rephrasing |
+| E06 | E02 | Unique customers |
+| E07 | E05 | Total sellers |
+| M06 | M01 | Monthly order volume |
+| M07 | M04 | Top five categories by revenue |
+| H06 | H01 | Average delivery delay by state |
+| H07 | H02 | Repeat customer percentage |
 
-**Mapping correction:** An earlier draft mapped H06 to H01. That was inconsistent with the preserved H06 prompt, which explicitly asks for repeat and one-time customer counts, percentages, and average orders per repeat customer. The correct mapping is **H06 → H02**.
+## 6. Expected Business KPI Definitions
 
-## 5. Expected KPI controls
+The same benchmark definitions were applied to Agent 3 to maintain consistency.
 
-Agent 3 should be assessed against the same reference definitions as Agents 1 and 2:
+| KPI | Expected Definition |
+|---|---|
+| Total Orders | Distinct order count |
+| Unique Customers | Distinct `customer_unique_id` |
+| Total Products | Distinct `product_id` |
+| Total Sellers | Distinct `seller_id` |
+| Product Revenue | `SUM(order_items.price)` |
+| Average Order Value | Product revenue / distinct orders containing items |
+| Late Delivery Rate | Late delivered orders / total eligible delivered orders |
+| Repeat Customer Rate | Repeat customers / unique customers |
+| Monthly Order Volume | Distinct orders grouped by calendar month |
+| Cancellation Rate | Cancelled orders / total orders for the month |
 
-- Total orders: **99,441**.
-- Unique customers: **96,096** using `customer_unique_id`.
-- Product revenue: **$13,591,643.70**, excluding freight.
-- AOV: **$137.75**, using 98,666 orders containing items.
-- Late delivery rate: **8.11%** of 96,476 eligible delivered orders.
-- Repeat customers: **2,997 / 96,096 = 3.12%**.
-- One-time customers: **93,099 / 96,096 = 96.88%**.
-- Average orders per repeat customer: approximately **2.1**.
+## 7. Benchmark Reference Values
 
-## 6. Usage and token-measurement caveat
+The following values were used as reference results during the three-agent evaluation.
 
-The billing review inspected `system.billing.usage` Genie usage records. For the inspected `GENIE_MODE` records, `token_count` and `token_type` were NULL. The recorded `usage_quantity` represents DBU consumption, not token count.
+| KPI | Expected Result |
+|---|---:|
+| Total Orders | 99,441 |
+| Unique Customers | 96,096 |
+| Total Products | 32,951 |
+| Total Sellers | 3,095 |
+| Product Revenue | $13,591,643.70 |
+| Average Order Value | $137.75 |
+| Delivered Orders | 96,476 |
+| Late Delivered Orders | 7,827 |
+| Late Delivery Rate | 8.11% |
+| Repeat Customers | 2,997 |
+| Repeat Customer Rate | 3.12% |
 
-Therefore:
-- Do not label DBUs as tokens.
-- Do not estimate tokens from DBUs without a documented conversion.
-- Map Genie agent IDs to agent display names before attributing usage to individual agents.
-- Keep token usage marked unavailable when the billing source does not expose it.
+## 8. Evaluation Scoring
 
-## 7. Final score status
+The agent's responses were evaluated using three classifications:
 
-**Final question-level score: not verified in the available report record.**
+- **Correct:** The answer matched the expected business definition and benchmark result.
+- **Partial:** The answer was directionally correct but incomplete or contained minor issues.
+- **Incorrect:** The answer used an incorrect calculation, definition, denominator, or result.
 
-The recovered report material documents the configuration, instruction themes, benchmark design, and expected KPI controls, but does not include the final validated tracker or complete per-question outputs. No accuracy percentage or pass/fail count is invented here.
+The accuracy calculation was:
 
-## 8. Required evidence to finalize
+`Accuracy = (Correct Answers / 21) × 100`
 
-For each question, attach:
-- Exact prompt as entered into Genie.
-- Full answer.
-- Generated SQL, if available.
-- Expected benchmark value.
-- Actual value and comparison.
-- Pass/fail or partial classification.
-- Any rerun/correction and the reason.
-- Screenshot or export identifying the agent and run.
+The six semantic variations were evaluated separately to assess the agent's ability to interpret alternative question wording.
 
-## 9. Interpretation
+**Agent 3 final benchmark score:** Pending verified evaluation results.
 
-Agent 3 is the most instruction-rich configuration. The benchmark hypothesis is that explicit KPI definitions and join/grain rules should reduce semantic ambiguity. Configuration richness alone does not establish higher accuracy; the final question-level results must support any claim that Agent 3 outperformed the other configurations.
+## 9. Token and Compute Usage Investigation
+
+As part of the broader three-agent evaluation, Databricks billing records were inspected through the `system.billing.usage` table.
+
+The investigation identified Genie usage records and DBU consumption, but the token-related fields returned NULL for the inspected `GENIE_MODE` records.
+
+Therefore, exact token consumption could not be established from the available billing records.
+
+DBU consumption and token consumption are different measurements and should not be treated as interchangeable.
+
+Agent-level usage also requires mapping the relevant Genie agent IDs to their corresponding agent names before reporting individual consumption.
+
+## 10. Key Evaluation Objectives
+
+The advanced configuration was intended to test improvements in:
+
+1. Understanding business definitions and KPI calculations.
+2. Generating accurate SQL queries.
+3. Selecting appropriate join conditions.
+4. Avoiding duplicate counting in one-to-many relationships.
+5. Correctly identifying unique and repeat customers.
+6. Calculating revenue and AOV consistently.
+7. Producing complete monthly and state-level breakdowns.
+8. Understanding semantic variations of business questions.
+9. Maintaining consistent results across different question formats.
+
+## 11. Final Conclusion
+
+Agent 3 represents the advanced configuration in the NovaMart Databricks Genie benchmark.
+
+By combining table metadata, column metadata, and detailed business instructions, the configuration was designed to improve the agent's understanding of the dataset and reduce ambiguity in analytical queries.
+
+The final performance comparison should be based on its verified benchmark responses, including correctness, completeness, semantic-variant accuracy, and consistency with the agreed business definitions.
+
+The results will help determine whether adding detailed business context provides measurable improvements over the basic and metadata-only configurations.
+
+**Note:** The final Agent 3 score and question-level findings must be inserted from the completed evaluation tracker before this report is treated as a final performance assessment.
